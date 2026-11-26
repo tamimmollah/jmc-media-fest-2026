@@ -1193,7 +1193,7 @@
 
           <fieldset class="field pay-method-field" data-cats="Student Alumni Faculty" hidden>
             <legend>Payment Method <span class="req-note">— pick one</span></legend>
-            <p class="field-hint">bKash and Nagad are <b>Send Money</b> to a Personal number. Students can also pay cash to their batch CR — choose how you'll pay.</p>
+            <p class="field-hint" id="payIntro">bKash and Nagad are <b>Send Money</b> to a Personal number. You can also pay cash to your batch CR — choose how you'll pay.</p>
             <div class="radio-cards">
               <label class="radio-card pay-card pay-card-bkash">
                 <input type="radio" name="payment_method" value="bKash" data-req disabled />
@@ -1451,6 +1451,14 @@
       // and Phone, and Faculty see just Name, T-Shirt Size and TrxID.
       var catBlocks = regForm.querySelectorAll("[data-cats]");
       var catHint = document.getElementById("catHint");
+      var payIntro = document.getElementById("payIntro");
+      // Payment intro wording per category: only Students pay a batch
+      // CR; Faculty can pay plain cash; Alumni get neither mention.
+      var PAY_INTROS = {
+        Student: "bKash and Nagad are <b>Send Money</b> to a Personal number. You can also pay cash to your batch CR — choose how you'll pay.",
+        Alumni: "bKash and Nagad are <b>Send Money</b> to a Personal number — choose how you'll pay.",
+        Faculty: "bKash and Nagad are <b>Send Money</b> to a Personal number. You can also pay in cash — choose how you'll pay."
+      };
       var performCheck = document.getElementById("fPerform");
       var performField = document.getElementById("performField");
       var performWhat = document.getElementById("fPerformWhat");
@@ -1465,6 +1473,7 @@
           feeLine.hidden = true;
         }
         catHint.hidden = !!cat;
+        if (PAY_INTROS[cat]) payIntro.innerHTML = PAY_INTROS[cat];
         catBlocks.forEach(function (block) {
           var show = !!cat && block.getAttribute("data-cats").split(" ").indexOf(cat) !== -1;
           block.hidden = !show;
