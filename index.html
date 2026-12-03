@@ -1325,14 +1325,14 @@
       // BKASH_NUMBER / NAGAD_NUMBER are the receiving numbers shown
       // in the form. A cash-out charge is added on top of the fee
       // for BOTH bKash and Nagad, and it depends on the category:
-      // Student +৳5, Alumni +৳10, Faculty +৳20 (so the amount sent
-      // is ৳505 / ৳1,010 / ৳1,020). Hand Cash to CR is the fee only.
+      // Student +৳10, Alumni +৳20, Faculty +৳20 (so the amount sent
+      // is ৳510 / ৳1,020 / ৳1,020). Hand Cash to CR is the fee only.
       // ============================================================
       var SUPABASE_URL = "https://wzbentnfxitzfzajxclf.supabase.co";
       var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6YmVudG5meGl0emZ6YWp4Y2xmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDc1NTYsImV4cCI6MjExMTI4MzU1Nn0.PN_Oe_UBTXHzkn-U1MwS9qQR8v5TyWZVbsGowI3rt2o";
       var BKASH_NUMBER = "01617273545";
       var NAGAD_NUMBER = "01744294115";
-      var CASHOUT_CHARGES = { "Student": 5, "Alumni": 10, "Faculty": 20 };
+      var CASHOUT_CHARGES = { "Student": 10, "Alumni": 20, "Faculty": 20 };
       var FEES = { "Student": 500, "Alumni": 1000, "Faculty": 1000 };
 
       var regForm = document.getElementById("regForm");
@@ -1347,7 +1347,7 @@
       // ---------- payment method (bKash / Nagad / Hand Cash to CR) ----------
       // The chosen method drives everything in the payment step: the
       // receiving Personal number, the amount to send (fee + a
-      // category cash-out charge — Student ৳5, Alumni ৳10, Faculty
+      // category cash-out charge — Student ৳10, Alumni ৳20, Faculty
       // ৳20 — for BOTH bKash and Nagad; Hand Cash to CR = fee only,
       // Students only), the step-by-step instructions, and the
       // sender-number / TrxID labels. Hand Cash hides the sender
