@@ -1734,7 +1734,6 @@
 
     </script>
   <!-- redeploy 2026-12-04: expected bands removed -->
-  <!-- redeploy 2026-12-06: help widget program answers -->
 <!-- Media Fest 2026 — visitor message widget (insert before body close) -->
 <style>
   #mfChatBtn{position:fixed;right:18px;bottom:18px;z-index:9998;background:var(--red);color:#fff;border:0;border-radius:999px;padding:13px 22px;font-family:"Hind Siliguri",system-ui,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:var(--shadow)}
@@ -1850,6 +1849,33 @@
     bubble(t.getAttribute("data-a"), "them");
   });
 
+  // The insert must use return=minimal (no RETURNING): anon has no SELECT
+  // policy on fest_messages, so return=representation is rejected by RLS.
+  // We generate the id + visitor_token here, so we can poll without a return.
+  function uuidv4() {
+    var c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) {
+      var b = new Uint8Array(16); c.getRandomValues(b);
+      b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+      var h = []; for (var i = 0; i < 16; i++) h.push(("0" + b[i].toString(16)).slice(-2));
+      return h[0] + h[1] + h[2] + h[3] + "-" + h[4] + h[5] + "-" + h[6] + h[7] + "-" + h[8] + h[9] + "-" + h[10] + h[11] + h[12] + h[13] + h[14] + h[15];
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (ch) {
+      var r = Math.random() * 16 | 0;
+      return (ch === "x" ? r : (r & 0x3f | 0x8)).toString(16);
+    });
+  }
+  function hexToken() {
+    var s = "";
+    var c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) {
+      var b = new Uint8Array(16); c.getRandomValues(b);
+      for (var i = 0; i < 16; i++) s += ("0" + b[i].toString(16)).slice(-2);
+      return s;
+    }
+    for (var j = 0; j < 32; j++) s += "0123456789abcdef"[Math.floor(Math.random() * 16)];
+    return s;
+  }
   function sbFetch(path, body, prefer) {
     var headers = {
       "apikey": SUPABASE_ANON_KEY,
@@ -1891,7 +1917,11 @@
       return;
     }
     sendBtn.disabled = true;
+    var myId = uuidv4();
+    var myToken = hexToken();
     var row = {
+      id: myId,
+      visitor_token: myToken,
       name: document.getElementById("mfName").value.trim() || null,
       phone: document.getElementById("mfPhone").value.trim() || null,
       message: text
@@ -1901,20 +1931,16 @@
       row.reply = instant;
       row.status = "replied";
     }
-    sbFetch("/rest/v1/fest_messages", row, true).then(function (r) {
+    sbFetch("/rest/v1/fest_messages", row, false).then(function (r) {
       if (!r.ok) throw new Error("insert failed");
-      return r.json();
-    }).then(function (rows) {
       sendBtn.disabled = false;
-      var saved = rows && rows[0];
       if (instant) {
         bubble(instant, "them");
         return;
       }
-      if (!saved || !saved.id) throw new Error("no row");
       sys("ধন্যবাদ! আপনার মেসেজ পেয়েছি — কিছুক্ষণের মধ্যে উত্তর দেব।");
-      try { localStorage.setItem(KEY, JSON.stringify({ id: saved.id, token: saved.visitor_token })); } catch (e2) {}
-      pollReply(saved.id, saved.visitor_token);
+      try { localStorage.setItem(KEY, JSON.stringify({ id: myId, token: myToken })); } catch (e2) {}
+      pollReply(myId, myToken);
     }).catch(function () {
       sendBtn.disabled = false;
       // Offline fallback: still answer instantly when we can.
